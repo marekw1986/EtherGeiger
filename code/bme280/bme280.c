@@ -25,6 +25,14 @@ int32_t bme_adc_T;
 int32_t bme_adc_P;
 int32_t bme_adc_H;
 int32_t bme_t_fine;
+static uint8_t bme_error = 0;       //set when the sensor does not respond
+static uint8_t bme_configured = 0;
+
+static void bme_nack(void) {
+    bme_error = 1;
+    StopI2C1();     //release the bus, it is shared with LCD
+    IdleI2C1();
+}
 
 void bme_init(void) {
 	bme_T1 = 0;
@@ -55,15 +63,15 @@ uint8_t bme_read_data(uint8_t reg)
     IdleI2C1();
     MasterWriteI2C1(BME280_ADDR | I2C_WRITE);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return 0;
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return 0; }
     MasterWriteI2C1(reg);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return 0;
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return 0; }
     RestartI2C1();
     IdleI2C1();
     MasterWriteI2C1(BME280_ADDR | I2C_READ);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return 0;
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return 0; }
     I2C1CONbits.RCEN = 1;
     while (!DataRdyI2C1());
     tmp = I2C1RCV;
@@ -81,18 +89,20 @@ void bme_write_data(uint8_t reg, uint8_t value) {
     IdleI2C1();
     MasterWriteI2C1(BME280_ADDR | I2C_WRITE);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return;
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return; }
     MasterWriteI2C1(reg);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return; 
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return; } 
     MasterWriteI2C1(value);
     IdleI2C1();
-    if (I2C1STATbits.ACKSTAT) return;
+    if (I2C1STATbits.ACKSTAT) { bme_nack(); return; }
     StopI2C1();
     IdleI2C1();
 }
 
 uint8_t bme_setup(void) {
+	bme_configured = 0;
+	bme_error = 0;
 	if(bme_read_data(0xD0) != 0x60) return 0;
 
 	bme_write_data(0xE0, 0xB6);
@@ -103,7 +113,8 @@ uint8_t bme_setup(void) {
 	bme_read_compensation_data();
 	bme_set_sampling();
 
-	return 1;
+	bme_configured = !bme_error;
+	return bme_configured;
 }
 
 void bme_read_compensation_data(void)
@@ -136,10 +147,25 @@ void bme_set_sampling(void) {
     bme_write_data(0xF4, 0xB7);
 }
 
-void bme_read_temp_press_and_hum(void) {
+/* Returns 1 when the readings are valid. After a failure the sensor is configured
+ * again by the next call, and readings are available in the following one. */
+uint8_t bme_read_temp_press_and_hum(void) {
+	if (!bme_configured) {
+		bme_setup();
+		return 0;
+	}
+
+	bme_error = 0;
 	bme_adc_T = (bme_read_data(0xFA) << 16) + (bme_read_data(0xFB) << 8) + bme_read_data(0xFC);
 	bme_adc_P = (bme_read_data(0xF7) << 16) + (bme_read_data(0xF8) << 8) + bme_read_data(0xF9);
 	bme_adc_H = (bme_read_data(0xFD) << 8) + bme_read_data(0xFE);
+
+	//These are reset values, reported when there was no measurement (e.g. sensor lost power)
+	if (bme_error || (bme_adc_T == 0x800000) || (bme_adc_P == 0x800000) || (bme_adc_H == 0x8000)) {
+		bme_configured = 0;
+		return 0;
+	}
+	return 1;
 }
 
 double bme_get_temperature(void) {

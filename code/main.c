@@ -161,11 +161,13 @@ void handle_bme_read (void) {
     static uint32_t bme_timer = 0;
     
     if ( (uint32_t)(millis()-bme_timer) > 20000 ) {
-        bme_read_temp_press_and_hum();
-        bme_temperature = bme_get_temperature();
-        bme_pressure = bme_get_pressure(); //value in hPa
-        bme_humidity = bme_get_humidity() * 100; //value in percents
-        bme_timestamp = rtccGetTimestamp();
+        bme_valid = bme_read_temp_press_and_hum();
+        if (bme_valid) {
+            bme_temperature = bme_get_temperature();
+            bme_pressure = bme_get_pressure(); //value in hPa
+            bme_humidity = bme_get_humidity() * 100; //value in percents
+            bme_timestamp = rtccGetTimestamp();
+        }
         bme_timer = millis();
     }
 }

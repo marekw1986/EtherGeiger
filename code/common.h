@@ -26,6 +26,7 @@ double bme_temperature;
 double bme_pressure;
 double bme_humidity;
 uint32_t bme_timestamp;
+uint8_t bme_valid;      /* 1 when the last BME280 reading was successful */
 
 int16_t dht_temperature;
 uint16_t dht_humidity;
