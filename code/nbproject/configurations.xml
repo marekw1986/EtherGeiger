@@ -27,6 +27,16 @@
       </logicalFolder>
       <logicalFolder name="f13" displayName="HAMQTT" projectFiles="true">
         <itemPath>hamqtt/hamqtt.h</itemPath>
+        <itemPath>hamqtt/mqttnet.h</itemPath>
+      </logicalFolder>
+      <logicalFolder name="f14" displayName="wolfMQTT" projectFiles="true">
+        <itemPath>wolfMQTT/wolfmqtt/mqtt_client.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/mqtt_packet.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/mqtt_socket.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/mqtt_types.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/options.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/version.h</itemPath>
+        <itemPath>wolfMQTT/wolfmqtt/visibility.h</itemPath>
       </logicalFolder>
       <logicalFolder name="f4" displayName="LCD" projectFiles="true">
         <itemPath>lcd/i2c.h</itemPath>
@@ -136,6 +146,12 @@
       </logicalFolder>
       <logicalFolder name="f13" displayName="HAMQTT" projectFiles="true">
         <itemPath>hamqtt/hamqtt.c</itemPath>
+        <itemPath>hamqtt/mqttnet.c</itemPath>
+      </logicalFolder>
+      <logicalFolder name="f14" displayName="wolfMQTT" projectFiles="true">
+        <itemPath>wolfMQTT/src/mqtt_client.c</itemPath>
+        <itemPath>wolfMQTT/src/mqtt_packet.c</itemPath>
+        <itemPath>wolfMQTT/src/mqtt_socket.c</itemPath>
       </logicalFolder>
       <logicalFolder name="f6" displayName="LCD" projectFiles="true">
         <itemPath>lcd/i2c.c</itemPath>
@@ -258,7 +274,7 @@
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
         <property key="exclude-floating-point" value="false"/>
-        <property key="extra-include-directories" value=""/>
+        <property key="extra-include-directories" value="wolfMQTT"/>
         <property key="generate-16-bit-code" value="false"/>
         <property key="generate-micro-compressed-code" value="false"/>
         <property key="isolate-each-function" value="false"/>

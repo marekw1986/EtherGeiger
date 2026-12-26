@@ -24,7 +24,6 @@
 #include "fatfs/ff.h"
 #include "fatfs/diskio.h"
 #include "net/TCPIP.h"
-#include "net/MQTT.h"
 #include "nvram/nvram.h"
 #include "config/config.h"
 #include "geiger/geiger.h"
@@ -124,9 +123,6 @@ int main(int argc, char** argv) {
     init_ui();
     
     egeigerId = compute_id_from_mac();
-    MQTTSetConnectCallback(mqtt_on_connect);
-    MQTTSetReceiveCallback(mqtt_on_receive);
-    MQTTSetDisconnectCallback(mqtt_on_disconnect);
     mqtt_init();
     
     while (1) {

@@ -62,6 +62,7 @@
 #include "nvram/nvram.h"
 #include "time/time.h"
 #include "common.h"
+#include "hamqtt/hamqtt.h"
 
 #if defined(STACK_USE_HTTP2_SERVER)
 
@@ -817,7 +818,7 @@ void HTTPPrint_mqttupdate (void) {
 }
 
 void HTTPPrint_mqttstatus (void) {
-    TCPPutString(sktHTTP, MQTTConnected() ? "Polaczony" : "Rozlaczony");
+    TCPPutString(sktHTTP, mqtt_is_connected() ? "Polaczony" : "Rozlaczony");
 }
 
 void HTTPPrint_sensors (void) {

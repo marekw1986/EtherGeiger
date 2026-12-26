@@ -92,7 +92,7 @@
 //#define STACK_USE_BERKELEY_API			// Berekely Sockets APIs are available
 //#define STACK_USE_ZEROCONF_LINK_LOCAL	// Zeroconf IPv4 Link-Local Addressing
 //#define STACK_USE_ZEROCONF_MDNS_SD		// Zeroconf mDNS and mDNS service discovery
-#define STACK_USE_MQTT_CLIENT
+//#define STACK_USE_MQTT_CLIENT          // Old MQTT client (net/MQTT.c), replaced by wolfMQTT (see hamqtt directory)
 
 // =======================================================================
 //   Data Storage Options
