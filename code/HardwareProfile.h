@@ -8,6 +8,12 @@
 #ifndef HARDWAREPROFILE_H
 #define	HARDWAREPROFILE_H
 
+/* Set to 0 to build firmware for a device without LCD, buttons and backlight.
+ * I2C is still used by BME280, so SDA and SCL need pull-up resistors. */
+#ifndef USE_LCD_UI
+#define USE_LCD_UI 1
+#endif
+
 #ifdef	__cplusplus
 extern "C" {
 #endif

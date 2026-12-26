@@ -8,6 +8,8 @@
 #include "../config/config.h"
 #include "../btn/buttons_i2c.h"
 
+#if USE_LCD_UI
+
 #define KEY_1 3
 #define KEY_2 2
 #define KEY_3 1
@@ -244,3 +246,5 @@ void key3_func (void) {
 void key4_func (void) {
     backlight_on();    
 }
+
+#endif  /* USE_LCD_UI */

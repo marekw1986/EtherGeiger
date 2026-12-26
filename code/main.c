@@ -92,7 +92,9 @@ int main(int argc, char** argv) {
     TickInit();
     uart_init();
     i2c_init();
+#if USE_LCD_UI
     lcd_init();
+#endif
     bme_init();
     bme_setup();
     INTEnableSystemMultiVectoredInt();
@@ -119,8 +121,10 @@ int main(int argc, char** argv) {
     ClearWDT();
     EnableWDT();
     
+#if USE_LCD_UI
     i2c_send_byte(0xFF, PCF8574_IO_ADDR);
     init_ui();
+#endif
     
     egeigerId = compute_id_from_mac();
     mqtt_init();
@@ -147,8 +151,10 @@ int main(int argc, char** argv) {
         }        
         
         handle_bme_read();
+#if USE_LCD_UI
         handle_ui();
         lcd_handle();
+#endif
         handle_usb_log();
         handle_hamqtt();
     }

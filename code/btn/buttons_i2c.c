@@ -3,6 +3,8 @@
 #include "../lcd/i2c.h"
 #include "buttons_i2c.h"
 
+#if USE_LCD_UI
+
 void button_init(button_t *btn, uint8_t *port, uint8_t pin_bm, void (*push_proc)(void), void (*long_proc)(void)) {
     btn->port = port;
     btn->pin_bm = pin_bm;
@@ -39,3 +41,5 @@ void button_handle(button_t *btn) {
     }
     if ((btn->state)==WAIT_RELEASE && !pressed) btn->state = IDLE;
 }
+
+#endif  /* USE_LCD_UI */

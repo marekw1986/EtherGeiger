@@ -5,12 +5,18 @@
 #include <plib.h>
 #include <time.h>
 #include "../delay/delay.h"
+#include "../time/time.h"
 
 #include "hd44780.h"
 #include "i2c.h"
 
+#if USE_LCD_UI
+
 #define LCD_BUF_SIZE 512
 #define LCD_BUF_MASK ( LCD_BUF_SIZE - 1)
+
+#define LCD_BUSY_RETRIES    50      // one check needs 9 I2C transfers (about 0.5 ms), the slowest command takes about 2 ms
+#define LCD_RETRY_MS        10000   // how often missing LCD is initialized again
 
 #define SET_RS 	mpxLCD |= (1<<LCD_RS); 	SEND_I2C
 #define CLR_RS 	mpxLCD &= ~(1<<LCD_RS); SEND_I2C
@@ -28,6 +34,9 @@
 uint8_t  LCD_Buf[LCD_BUF_SIZE];
 uint8_t LCD_Head;
 uint8_t LCD_Tail;
+
+static uint8_t lcd_ok = 0;          // cleared when LCD does not respond
+static uint32_t lcd_retry_timer = 0;
 
 static void lcd_buf_put(uint8_t data);
 static uint8_t lcd_buf_get(void);
@@ -60,6 +69,14 @@ void lcd_handle(void) {
     uint8_t data;
     uint8_t cmd;
     uint8_t x, y;
+    
+    if (!lcd_ok) {
+        LCD_Tail = LCD_Head;    // nobody will see it
+        if ((uint32_t)(millis()-lcd_retry_timer) < LCD_RETRY_MS) return;
+        lcd_init();
+        lcd_retry_timer = millis();
+        return;
+    }
     
     data = lcd_buf_get();
     
@@ -161,6 +178,11 @@ static inline uint8_t lcd_readHalf(void)
 #endif
 
 void _lcd_write_byte(unsigned char _data) {
+	#if USE_RW == 1
+		uint8_t retries = LCD_BUSY_RETRIES;
+	#endif
+
+	if (!lcd_ok) return;
 
 	data_dir_out();
 
@@ -178,7 +200,13 @@ void _lcd_write_byte(unsigned char _data) {
 
 	#if USE_RW == 1
 
-		while( (check_BF() & (1<<7)) );
+		while( (check_BF() & (1<<7)) ) {
+			if (--retries == 0) {	// LCD is missing or broken, do not block the device
+				lcd_ok = 0;
+				lcd_retry_timer = millis();
+				break;
+			}
+		}
 
 	#else
 		delay_us(120);
@@ -274,6 +302,7 @@ void lcd_home(void) {
 
 void lcd_init( void ) {
     mpxLCD = 0;
+    lcd_ok = 1;
 
     //LCD_LED_ON;
 
@@ -327,3 +356,5 @@ void lcd_init( void ) {
     LCD_Head = 0;
     LCD_Tail = 0;
 }
+
+#endif  /* USE_LCD_UI */
